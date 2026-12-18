@@ -33,32 +33,70 @@ This repository preserves the implementation, tests and validation for
 The initial contents were migrated unchanged from tap commit
 `f063e4e442e0eafafc921c6aa01f2b20d6c8be71`, apart from repository documentation.
 
-Once this patch is available in your tap, add it to
-`~/.config/emacs-plus/build.yml`:
+### Build Emacs Plus with the patch
+
+Add the following entry to the `patches` list in
+`~/.config/emacs-plus/build.yml`. If you're starting from scratch, use
+[examples/build.yml](examples/build.yml) as the whole file.
 
 ```yaml
 patches:
   - ns-contextual-composition
 ```
 
-Then rebuild:
+Build the Cocoa formula from source. Prebuilt casks skip local build settings.
 
 ```sh
-brew reinstall --build-from-source emacs-plus@31
+brew tap d12frosted/emacs-plus
+brew install --build-from-source emacs-plus@31
 ```
 
-Enable it in a buffer with `M-x ns-contextual-composition-mode`, or opt in through
-a mode hook:
+For an existing installation, run `brew reinstall --build-from-source emacs-plus@31`
+instead. Restart Emacs and evaluate the following with `M-:`. A patched build
+returns `t`.
 
 ```elisp
-(add-hook 'prog-mode-hook #'ns-contextual-composition-mode)
+(featurep 'ns-contextual-composition-boundaries)
 ```
 
-For manually loading the packaged file:
+Try `M-x ns-contextual-composition-mode` in one graphical buffer, or use the
+automatic setup below.
+
+### Enable shaping only for selected fonts
+
+Copy [examples/contextual-fonts.el](examples/contextual-fonts.el) into your
+Emacs configuration directory and add this to your init file:
 
 ```elisp
-(require 'ns-contextual-composition "term/ns-contextual-composition")
+(load (expand-file-name "contextual-fonts.el" user-emacs-directory))
 ```
+
+The example enables shaping for CommitMono, CommitMonoLigature and the five
+Monaspace families. To opt in another programming font, add its exact family
+name after the load:
+
+```elisp
+(add-to-list 'my/contextual-font-families "Fira Code")
+```
+
+The list controls when Emacs shapes text. The font and its enabled OpenType
+features determine which glyphs change. To check the family and mode state in
+the current buffer, evaluate this with `M-:`:
+
+```elisp
+(list (my/contextual-font-family) (bound-and-true-p ns-contextual-composition-mode))
+```
+
+For example, switching from Monaspace Neon to Menlo should change the result
+from `("Monaspace Neon" t)` to `("Menlo" nil)`. The example checks the frame
+default and simple `buffer-face-mode` overrides, including `variable-pitch-mode`.
+It doesn't inspect individual characters or fallback fonts.
+
+The hooks check existing buffers at startup and recheck the current buffer
+after major-mode changes and commands. Manual toggles are temporary while
+these hooks are active. A buffer shared across frames has one mode state, so
+the selected frame determines the result. Terminal frames disable shaping,
+and unpatched builds skip hook registration.
 
 The mode preserves existing composition rules and restores them when disabled.
 If `ligature-mode` replaces the local table after this mode is enabled, enable

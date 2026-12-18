@@ -1,0 +1,3 @@
+# ~/.config/emacs-plus/build.yml
+patches:
+  - ns-contextual-composition
