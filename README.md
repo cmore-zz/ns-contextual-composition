@@ -93,8 +93,9 @@ default and simple `buffer-face-mode` overrides, including `variable-pitch-mode`
 It doesn't inspect individual characters or fallback fonts.
 
 The hooks check existing buffers at startup and recheck the current buffer
-after major-mode changes and commands. Manual toggles are temporary while
-these hooks are active. A buffer shared across frames has one mode state, so
+after major-mode changes and commands. A manual `M-x
+ns-contextual-composition-mode` sticks in that buffer: the hooks leave it alone
+until `M-x my/contextual-font-resume-auto` hands it back. A buffer shared across frames has one mode state, so
 the selected frame determines the result. Terminal frames disable shaping,
 and unpatched builds skip hook registration.
 
